@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PlayerList.class)
 public class PlayerListMixin_DiamondEconomy {
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
-    private void diamondeconomy_placeNewPlayerMixin(Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie, CallbackInfo ci) {
+    private void diamondeconomy_placeNewPlayerMixin(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
         DatabaseManager dm = DiamondUtils.getDatabaseManager();
-        String uuid = serverPlayer.getStringUUID();
-        String name = serverPlayer.getName().getString();
+        String uuid = player.getStringUUID();
+        String name = player.getName().getString();
         dm.addPlayer(uuid, name);
         dm.setName(uuid, name);
     }

@@ -3,12 +3,12 @@ package com.gmail.sneakdevs.diamondeconomy.command;
 import com.gmail.sneakdevs.diamondeconomy.DiamondUtils;
 import com.gmail.sneakdevs.diamondeconomy.config.DiamondEconomyConfig;
 import com.gmail.sneakdevs.diamondeconomy.sql.DatabaseManager;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,16 +17,17 @@ import net.minecraft.network.chat.Style;
 
 public class DepositCommand {
 
-    private static MutableComponent MAX_BALANCE_ERROR = Component.literal("Error during deposit. The balance limit of you account might be exceeded");
+    private static final MutableComponent MAX_BALANCE_ERROR = Component.literal("Error during deposit. The balance limit of you account might be exceeded");
     public static LiteralArgumentBuilder<CommandSourceStack> buildCommand(){
         return Commands.literal(DiamondEconomyConfig.getInstance().depositCommandName)
                 .executes(DepositCommand::depositHandCommand)
                 .then(Commands.literal("all").executes(DepositCommand::depositAllCommand)
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                        .executes(ctx -> {
-                            final int n = IntegerArgumentType.getInteger(ctx, "amount");
-                            return depositAllCommand(ctx, n);
-                        }))
+                        .then(Commands.argument("amount", IntegerArgument.integer(1))
+                                .executes(ctx -> {
+                                    final int n = IntegerArgument.getInteger(ctx, "amount");
+                                    return depositAllCommand(ctx, n);
+                                })
+                        )
                 );
     }
 

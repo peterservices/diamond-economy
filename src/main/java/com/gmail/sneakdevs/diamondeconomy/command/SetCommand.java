@@ -3,17 +3,18 @@ package com.gmail.sneakdevs.diamondeconomy.command;
 import com.gmail.sneakdevs.diamondeconomy.DiamondUtils;
 import com.gmail.sneakdevs.diamondeconomy.config.DiamondEconomyConfig;
 import com.gmail.sneakdevs.diamondeconomy.sql.DatabaseManager;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.fabricmc.fabric.api.permission.v1.PermissionNode;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.Collection;
@@ -21,30 +22,30 @@ import java.util.Collection;
 public class SetCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> buildCommand(){
         return Commands.literal(DiamondEconomyConfig.getInstance().setCommandName)
-                .requires((permission) -> permission.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(DiamondEconomyConfig.getInstance().opCommandsPermissionLevel))))
-                .then(
-                        Commands.argument("players", EntityArgument.players())
-                                .then(
-                                        Commands.argument("amount", IntegerArgumentType.integer(0))
-                                                .executes(e -> {
-                                                    int amount = IntegerArgumentType.getInteger(e, "amount");
-                                                    return setCommand(e, EntityArgument.getPlayers(e, "players").stream().toList(), amount);
-                                                }))
-                )
-                .then(
-                        Commands.argument("amount", IntegerArgumentType.integer(0))
-                                .then(
-                                        Commands.argument("shouldModifyAll", BoolArgumentType.bool())
-                                                .executes(e -> {
-                                                    int amount = IntegerArgumentType.getInteger(e, "amount");
-                                                    boolean shouldModifyAll = BoolArgumentType.getBool(e, "shouldModifyAll");
-                                                    return setCommand(e, amount, shouldModifyAll);
-                                                })
-                                )
+                .requires(PermissionPredicates.require(
+                        PermissionNode.of("diamondeconomy", "admin/set"),
+                        PermissionLevel.byId(DiamondEconomyConfig.getInstance().opCommandsPermissionLevel)
+                ))
+                .then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.argument("amount", IntegerArgument.integer(0))
                                 .executes(e -> {
-                                    int amount = IntegerArgumentType.getInteger(e, "amount");
-                                    return setCommand(e, amount, false);
+                                    int amount = IntegerArgument.getInteger(e, "amount");
+                                    return setCommand(e, EntityArgument.getPlayers(e, "players").stream().toList(), amount);
                                 })
+                        )
+                )
+                .then(Commands.argument("amount", IntegerArgument.integer(0))
+                        .then(Commands.argument("shouldModifyAll", BooleanArgument.bool())
+                                .executes(e -> {
+                                    int amount = IntegerArgument.getInteger(e, "amount");
+                                    boolean shouldModifyAll = BooleanArgument.getBool(e, "shouldModifyAll");
+                                    return setCommand(e, amount, shouldModifyAll);
+                                })
+                        )
+                        .executes(e -> {
+                            int amount = IntegerArgument.getInteger(e, "amount");
+                            return setCommand(e, amount, false);
+                        })
                 );
     }
 
