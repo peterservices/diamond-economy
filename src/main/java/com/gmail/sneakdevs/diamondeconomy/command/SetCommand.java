@@ -1,5 +1,6 @@
 package com.gmail.sneakdevs.diamondeconomy.command;
 
+import com.gmail.sneakdevs.diamondeconomy.DiamondEconomy;
 import com.gmail.sneakdevs.diamondeconomy.DiamondUtils;
 import com.gmail.sneakdevs.diamondeconomy.config.DiamondEconomyConfig;
 import com.gmail.sneakdevs.diamondeconomy.sql.DatabaseManager;
@@ -23,7 +24,7 @@ public class SetCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> buildCommand(){
         return Commands.literal(DiamondEconomyConfig.getInstance().setCommandName)
                 .requires(PermissionPredicates.require(
-                        PermissionNode.of("diamondeconomy", "admin/set"),
+                        PermissionNode.of(DiamondEconomy.MODID, "admin/set"),
                         PermissionLevel.byId(DiamondEconomyConfig.getInstance().opCommandsPermissionLevel)
                 ))
                 .then(Commands.argument("players", EntityArgument.players())

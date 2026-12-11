@@ -1,5 +1,6 @@
 package com.gmail.sneakdevs.diamondeconomy.command;
 
+import com.gmail.sneakdevs.diamondeconomy.DiamondEconomy;
 import com.gmail.sneakdevs.diamondeconomy.DiamondUtils;
 import com.gmail.sneakdevs.diamondeconomy.config.DiamondEconomyConfig;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -22,7 +23,7 @@ public class ModifyCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> buildCommand(){
         return Commands.literal(DiamondEconomyConfig.getInstance().modifyCommandName)
                 .requires(PermissionPredicates.require(
-                        PermissionNode.of("diamondeconomy", "admin/modify"),
+                        PermissionNode.of(DiamondEconomy.MODID, "admin/modify"),
                         PermissionLevel.byId(DiamondEconomyConfig.getInstance().opCommandsPermissionLevel)
                 ))
                 .then(Commands.argument("players", EntityArgument.players())
